@@ -1,0 +1,14 @@
+{
+	"appId": "com.whatsappp2p.messenger",
+	"appName": "WhatsApp P2P",
+	"webDir": "dist",
+	"server": {
+		"androidScheme": "https",
+		"cleartext": true
+	},
+	"android": {
+		"allowMixedContent": true,
+		"captureInput": true,
+		"webContentsDebuggingEnabled": false
+	}
+}

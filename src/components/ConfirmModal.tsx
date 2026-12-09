@@ -25,11 +25,12 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-xs animate-in fade-in duration-150">
-      <div className="w-full max-w-xs sm:max-w-sm bg-[#111b21] border border-[#2a3942] rounded-3xl p-5 sm:p-6 shadow-2xl text-center text-[#e9edef] relative">
+    <div onClick={onCancel} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75">
+      <div onClick={(e) => e.stopPropagation()} className="wa-pop w-full max-w-xs sm:max-w-sm bg-[#111b21] border border-[#2a3942] rounded-3xl p-5 sm:p-6 shadow-2xl text-center text-[#e9edef] relative">
         <button
+          type="button"
           onClick={onCancel}
-          className="absolute top-4 right-4 p-1.5 text-[#8696a0] hover:text-white rounded-full bg-[#202c33]"
+          className="wa-press absolute top-4 right-4 p-1.5 text-[#8696a0] hover:text-white rounded-full bg-[#202c33]"
           aria-label="বন্ধ করুন"
         >
           <X className="w-4 h-4" />
@@ -48,14 +49,14 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
           <button
             type="button"
             onClick={onCancel}
-            className="min-h-[42px] py-2.5 px-3 bg-[#202c33] hover:bg-[#2a3942] text-[#e9edef] text-xs font-semibold rounded-xl border border-[#2f3d45] transition-all"
+            className="wa-press min-h-[42px] py-2.5 px-3 bg-[#202c33] hover:bg-[#2a3942] text-[#e9edef] text-xs font-semibold rounded-xl border border-[#2f3d45]"
           >
             {cancelText}
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            className={`min-h-[42px] py-2.5 px-3 text-white text-xs font-bold rounded-xl shadow-md transition-all active:scale-98 ${
+            className={`wa-press min-h-[42px] py-2.5 px-3 text-white text-xs font-bold rounded-xl shadow-md ${
               isDanger ? 'bg-rose-600 hover:bg-rose-500' : 'bg-[#00a884] hover:bg-[#008f6f]'
             }`}
           >

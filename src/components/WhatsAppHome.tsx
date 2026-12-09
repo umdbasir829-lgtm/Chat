@@ -75,19 +75,20 @@ export const WhatsAppHome: React.FC<WhatsAppHomeProps> = ({
 
   return (
     <div className="fixed inset-0 z-10 flex flex-col w-screen h-full bg-[#111b21] text-[#e9edef] overflow-hidden select-none">
-      {/* Top Header - WhatsApp Title & Action Icons (Cleaned of user info banner) */}
-      <header className="h-16 px-4 bg-[#202c33] flex items-center justify-between border-b border-[#2a3942] shrink-0 z-20">
+      {/* Top Header - WhatsApp Title & Action Icons */}
+      <header className="h-16 pt-safe px-4 bg-[#202c33] flex items-center justify-between border-b border-[#2a3942] shrink-0 z-20">
         <div className="flex items-center gap-3">
           <h1 className="text-lg font-bold text-white tracking-tight">
             হোয়াটসঅ্যাপ
           </h1>
         </div>
 
-        {/* Action Buttons: Camera QR Scanner, My QR, Add Friend, Profile Settings */}
+        {/* Action Buttons: Profile, QR Scanner, My QR, Install App, Add Friend */}
         <div className="flex items-center gap-1 sm:gap-2 shrink-0">
           <button
+            type="button"
             onClick={onEditProfile}
-            className="p-2 text-[#aebac1] hover:text-white hover:bg-[#2a3942] rounded-full transition-colors"
+            className="wa-press p-2.5 text-[#aebac1] hover:text-white hover:bg-[#2a3942] rounded-full"
             title="প্রোফাইল সেটিং"
             aria-label="প্রোফাইল সেটিং"
           >
@@ -95,8 +96,9 @@ export const WhatsAppHome: React.FC<WhatsAppHomeProps> = ({
           </button>
 
           <button
+            type="button"
             onClick={onOpenScanQR}
-            className="p-2 text-[#aebac1] hover:text-white hover:bg-[#2a3942] rounded-full transition-colors"
+            className="wa-press p-2.5 text-[#aebac1] hover:text-white hover:bg-[#2a3942] rounded-full"
             title="কিউআর স্ক্যান"
             aria-label="কিউআর স্ক্যান"
           >
@@ -104,8 +106,9 @@ export const WhatsAppHome: React.FC<WhatsAppHomeProps> = ({
           </button>
 
           <button
+            type="button"
             onClick={onOpenMyQR}
-            className="p-2 text-[#aebac1] hover:text-white hover:bg-[#2a3942] rounded-full transition-colors"
+            className="wa-press p-2.5 text-[#aebac1] hover:text-white hover:bg-[#2a3942] rounded-full"
             title="আমার কিউআর কোড"
             aria-label="আমার কিউআর কোড"
           >
@@ -113,8 +116,9 @@ export const WhatsAppHome: React.FC<WhatsAppHomeProps> = ({
           </button>
 
           <button
+            type="button"
             onClick={onOpenInstall}
-            className="p-2 text-[#aebac1] hover:text-white hover:bg-[#2a3942] rounded-full transition-colors"
+            className="wa-press p-2.5 text-[#aebac1] hover:text-white hover:bg-[#2a3942] rounded-full"
             title="মোবাইলে ইনস্টল করুন"
             aria-label="মোবাইলে ইনস্টল"
           >
@@ -122,8 +126,9 @@ export const WhatsAppHome: React.FC<WhatsAppHomeProps> = ({
           </button>
 
           <button
+            type="button"
             onClick={() => setShowAddModal(true)}
-            className="p-2 text-[#aebac1] hover:text-white hover:bg-[#2a3942] rounded-full transition-colors"
+            className="wa-press p-2.5 text-[#aebac1] hover:text-white hover:bg-[#2a3942] rounded-full"
             title="ফ্রেন্ড যুক্ত করুন"
             aria-label="ফ্রেন্ড যোগ করুন"
           >
@@ -141,12 +146,13 @@ export const WhatsAppHome: React.FC<WhatsAppHomeProps> = ({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="চ্যাট খুঁজুন বা নতুন বার্তা শুরু করুন..."
-            className="w-full bg-[#202c33] rounded-xl pl-10 pr-4 py-2 text-xs sm:text-sm text-white placeholder:text-[#8696a0] outline-none border border-transparent focus:border-[#00a884] transition-all"
+            className="w-full bg-[#202c33] rounded-xl pl-10 pr-4 py-2 text-xs sm:text-sm text-white placeholder:text-[#8696a0] outline-none border border-transparent focus:border-[#00a884]"
           />
           {searchQuery && (
             <button
+              type="button"
               onClick={() => setSearchQuery('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8696a0] hover:text-white"
+              className="wa-press absolute right-3 top-1/2 -translate-y-1/2 text-[#8696a0] hover:text-white"
             >
               <X className="w-4 h-4" />
             </button>
@@ -171,8 +177,9 @@ export const WhatsAppHome: React.FC<WhatsAppHomeProps> = ({
             </p>
             {!searchQuery && (
               <button
+                type="button"
                 onClick={() => setShowAddModal(true)}
-                className="flex items-center gap-2 px-4 py-2.5 bg-[#00a884] hover:bg-[#008f6f] text-white text-xs font-bold rounded-xl shadow-md transition-all active:scale-98"
+                className="wa-press flex items-center gap-2 px-4 py-2.5 bg-[#00a884] hover:bg-[#008f6f] text-white text-xs font-bold rounded-xl shadow-md"
               >
                 <UserPlus className="w-4 h-4" />
                 <span>ফ্রেন্ড যুক্ত করুন</span>
@@ -184,7 +191,7 @@ export const WhatsAppHome: React.FC<WhatsAppHomeProps> = ({
             <div
               key={contact.username}
               onClick={() => onSelectContact(contact)}
-              className="flex items-center justify-between p-3.5 hover:bg-[#202c33]/70 active:bg-[#202c33] cursor-pointer transition-colors group"
+              className="wa-press flex items-center justify-between p-3.5 hover:bg-[#202c33]/70 active:bg-[#2a3942] cursor-pointer group"
             >
               <div className="flex items-center gap-3 min-w-0 flex-1">
                 {/* Contact Avatar with Green Checkmark Badge if Online */}
@@ -243,7 +250,7 @@ export const WhatsAppHome: React.FC<WhatsAppHomeProps> = ({
                   e.stopPropagation();
                   setContactToDelete(contact);
                 }}
-                className="p-2.5 text-[#8696a0] hover:text-rose-400 active:text-rose-500 rounded-xl hover:bg-[#2a3942] transition-colors ml-1.5 shrink-0"
+                className="wa-press p-2.5 text-[#8696a0] hover:text-rose-400 active:text-rose-500 rounded-xl hover:bg-[#2a3942] ml-1.5 shrink-0"
                 title="ফ্রেন্ড ডিলিট করুন"
                 aria-label="ফ্রেন্ড ডিলিট"
               >
@@ -256,8 +263,9 @@ export const WhatsAppHome: React.FC<WhatsAppHomeProps> = ({
 
       {/* Floating Action Button (FAB) */}
       <button
+        type="button"
         onClick={() => setShowAddModal(true)}
-        className="fixed bottom-6 right-6 w-14 h-14 bg-[#00a884] hover:bg-[#008f6f] text-white rounded-2xl shadow-2xl flex items-center justify-center active:scale-95 transition-transform z-30"
+        className="wa-press fixed bottom-6 right-6 w-14 h-14 bg-[#00a884] hover:bg-[#008f6f] text-white rounded-2xl shadow-2xl flex items-center justify-center z-30"
         title="নতুন ফ্রেন্ড যোগ করুন"
         aria-label="নতুন চ্যাট"
       >
@@ -266,11 +274,12 @@ export const WhatsAppHome: React.FC<WhatsAppHomeProps> = ({
 
       {/* Add Friend Dialog */}
       {showAddModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-150">
-          <div className="w-full max-w-sm bg-[#111b21] border border-[#222e35] rounded-3xl p-6 shadow-2xl text-[#e9edef] relative">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75">
+          <div className="wa-pop w-full max-w-sm bg-[#111b21] border border-[#222e35] rounded-3xl p-6 shadow-2xl text-[#e9edef] relative">
             <button
+              type="button"
               onClick={() => setShowAddModal(false)}
-              className="absolute top-4 right-4 p-2 text-[#8696a0] hover:text-white"
+              className="wa-press absolute top-4 right-4 p-2 text-[#8696a0] hover:text-white rounded-full bg-[#202c33]"
             >
               <X className="w-5 h-5" />
             </button>
@@ -286,7 +295,7 @@ export const WhatsAppHome: React.FC<WhatsAppHomeProps> = ({
                 setShowAddModal(false);
                 onOpenScanQR();
               }}
-              className="w-full min-h-[44px] mb-4 flex items-center justify-center gap-2 py-2.5 px-4 bg-[#202c33] hover:bg-[#2a3942] border border-[#2f3d45] rounded-xl text-white text-xs font-semibold transition-all"
+              className="wa-press w-full min-h-[44px] mb-4 flex items-center justify-center gap-2 py-2.5 px-4 bg-[#202c33] hover:bg-[#2a3942] border border-[#2f3d45] rounded-xl text-white text-xs font-semibold"
             >
               <Camera className="w-4 h-4 text-[#00a884]" />
               <span>ক্যামেরা দিয়ে কিউআর স্ক্যান করুন</span>

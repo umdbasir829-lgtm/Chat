@@ -18,11 +18,12 @@ export const ContactProfileModal: React.FC<ContactProfileModalProps> = ({
   if (!isOpen || !contact) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-in fade-in duration-150">
-      <div className="relative w-full max-w-sm bg-[#111b21] border border-[#2a3942] rounded-3xl p-6 shadow-2xl text-center text-[#e9edef]">
+    <div onClick={onClose} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75">
+      <div onClick={(e) => e.stopPropagation()} className="wa-pop relative w-full max-w-sm bg-[#111b21] border border-[#2a3942] rounded-3xl p-6 shadow-2xl text-center text-[#e9edef]">
         <button
+          type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 p-2 text-[#8696a0] hover:text-white rounded-full bg-[#202c33]"
+          className="wa-press absolute top-4 right-4 p-2 text-[#8696a0] hover:text-white rounded-full bg-[#202c33]"
           aria-label="বন্ধ করুন"
         >
           <X className="w-5 h-5" />
@@ -54,21 +55,23 @@ export const ContactProfileModal: React.FC<ContactProfileModalProps> = ({
         {/* Call Actions */}
         <div className="grid grid-cols-2 gap-3 mb-2">
           <button
+            type="button"
             onClick={() => {
               onClose();
               onStartCall('audio');
             }}
-            className="flex items-center justify-center gap-2 py-3 px-4 bg-[#202c33] hover:bg-[#2a3942] text-[#00a884] text-xs font-bold rounded-2xl border border-[#2a3942] transition-all"
+            className="wa-press flex items-center justify-center gap-2 py-3 px-4 bg-[#202c33] hover:bg-[#2a3942] text-[#00a884] text-xs font-bold rounded-2xl border border-[#2a3942]"
           >
             <Phone className="w-4 h-4" />
             <span>ভয়েস কল</span>
           </button>
           <button
+            type="button"
             onClick={() => {
               onClose();
               onStartCall('video');
             }}
-            className="flex items-center justify-center gap-2 py-3 px-4 bg-[#00a884] hover:bg-[#008f6f] text-white text-xs font-bold rounded-2xl shadow-md transition-all"
+            className="wa-press flex items-center justify-center gap-2 py-3 px-4 bg-[#00a884] hover:bg-[#008f6f] text-white text-xs font-bold rounded-2xl shadow-md"
           >
             <Video className="w-4 h-4" />
             <span>ভিডিও কল</span>

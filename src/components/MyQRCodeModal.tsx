@@ -55,11 +55,12 @@ export const MyQRCodeModal: React.FC<MyQRCodeModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-in fade-in duration-150">
-      <div className="relative w-full max-w-sm bg-[#111b21] border border-[#222e35] rounded-3xl p-6 shadow-2xl text-center text-[#e9edef]">
+    <div onClick={onClose} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75">
+      <div onClick={(e) => e.stopPropagation()} className="wa-pop relative w-full max-w-sm bg-[#111b21] border border-[#222e35] rounded-3xl p-6 shadow-2xl text-center text-[#e9edef]">
         <button
+          type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 p-2 text-[#8696a0] hover:text-white rounded-full bg-[#202c33]"
+          className="wa-press absolute top-4 right-4 p-2 text-[#8696a0] hover:text-white rounded-full bg-[#202c33]"
           aria-label="বন্ধ করুন"
         >
           <X className="w-5 h-5" />
@@ -98,16 +99,18 @@ export const MyQRCodeModal: React.FC<MyQRCodeModalProps> = ({
         {/* Actions */}
         <div className="grid grid-cols-2 gap-2">
           <button
+            type="button"
             onClick={handleCopyUsername}
-            className="min-h-[42px] flex items-center justify-center gap-1.5 py-2.5 px-3 bg-[#202c33] hover:bg-[#2a3942] text-[#e9edef] text-xs font-semibold rounded-xl border border-[#2f3d45] transition-all"
+            className="wa-press min-h-[42px] flex items-center justify-center gap-1.5 py-2.5 px-3 bg-[#202c33] hover:bg-[#2a3942] text-[#e9edef] text-xs font-semibold rounded-xl border border-[#2f3d45]"
           >
             {copiedUsername ? <Check className="w-4 h-4 text-[#00a884]" /> : <Copy className="w-4 h-4 text-[#00a884]" />}
             <span>{copiedUsername ? 'কপি হয়েছে!' : 'ইউজারনেম কপি'}</span>
           </button>
 
           <button
+            type="button"
             onClick={handleCopyLink}
-            className="min-h-[42px] flex items-center justify-center gap-1.5 py-2.5 px-3 bg-[#00a884] hover:bg-[#008f6f] text-white text-xs font-bold rounded-xl shadow-md transition-all active:scale-98"
+            className="wa-press min-h-[42px] flex items-center justify-center gap-1.5 py-2.5 px-3 bg-[#00a884] hover:bg-[#008f6f] text-white text-xs font-bold rounded-xl shadow-md"
           >
             {copiedLink ? <Check className="w-4 h-4" /> : <Share2 className="w-4 h-4" />}
             <span>{copiedLink ? 'লিংক কপি হয়েছে!' : 'ইনভাইট লিংক'}</span>

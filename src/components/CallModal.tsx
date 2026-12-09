@@ -317,11 +317,12 @@ export const CallModal: React.FC<CallModalProps> = ({
 
       {/* Floating Bottom WhatsApp Call Action Bar */}
       <div className="pb-safe p-4 z-30 flex items-center justify-center bg-gradient-to-t from-black/90 to-transparent">
-        <div className="flex items-center gap-2 sm:gap-3 p-2.5 bg-[#202c33] border border-[#2a3942] rounded-2xl shadow-2xl backdrop-blur-md">
+        <div className="flex items-center gap-2 sm:gap-3 p-2.5 bg-[#202c33] border border-[#2a3942] rounded-2xl shadow-2xl">
           {/* Mute Mic */}
           <button
+            type="button"
             onClick={onToggleMute}
-            className={`min-w-[48px] min-h-[48px] flex items-center justify-center rounded-xl transition-all active:scale-95 ${
+            className={`wa-press min-w-[48px] min-h-[48px] flex items-center justify-center rounded-xl ${
               callState.isMuted
                 ? 'bg-rose-500/20 text-rose-400 border border-rose-500/40'
                 : 'bg-[#2a3942] hover:bg-[#32424c] text-white'
@@ -335,8 +336,9 @@ export const CallModal: React.FC<CallModalProps> = ({
           {/* Video Toggle */}
           {isVideo && (
             <button
+              type="button"
               onClick={onToggleVideo}
-              className={`min-w-[48px] min-h-[48px] flex items-center justify-center rounded-xl transition-all active:scale-95 ${
+              className={`wa-press min-w-[48px] min-h-[48px] flex items-center justify-center rounded-xl ${
                 callState.isVideoOff
                   ? 'bg-rose-500/20 text-rose-400 border border-rose-500/40'
                   : 'bg-[#2a3942] hover:bg-[#32424c] text-white'
@@ -351,8 +353,9 @@ export const CallModal: React.FC<CallModalProps> = ({
           {/* Switch Camera */}
           {isVideo && (
             <button
+              type="button"
               onClick={onToggleCameraFacing}
-              className="min-w-[48px] min-h-[48px] flex items-center justify-center bg-[#2a3942] hover:bg-[#32424c] text-white rounded-xl transition-all active:scale-95"
+              className="wa-press min-w-[48px] min-h-[48px] flex items-center justify-center bg-[#2a3942] hover:bg-[#32424c] text-white rounded-xl"
               title="ক্যামেরা পরিবর্তন"
               aria-label="ক্যামেরা পরিবর্তন"
             >
@@ -363,8 +366,9 @@ export const CallModal: React.FC<CallModalProps> = ({
           {/* Screen Share */}
           {isVideo && (
             <button
+              type="button"
               onClick={onToggleScreenShare}
-              className="min-w-[48px] min-h-[48px] hidden sm:flex items-center justify-center bg-[#2a3942] hover:bg-[#32424c] text-white rounded-xl transition-all active:scale-95"
+              className="wa-press min-w-[48px] min-h-[48px] hidden sm:flex items-center justify-center bg-[#2a3942] hover:bg-[#32424c] text-white rounded-xl"
               title="স্ক্রিন শেয়ার"
               aria-label="স্ক্রিন শেয়ার"
             >
@@ -374,8 +378,9 @@ export const CallModal: React.FC<CallModalProps> = ({
 
           {/* Speaker Mute */}
           <button
+            type="button"
             onClick={toggleSpeaker}
-            className={`min-w-[48px] min-h-[48px] flex items-center justify-center rounded-xl transition-all active:scale-95 ${
+            className={`wa-press min-w-[48px] min-h-[48px] flex items-center justify-center rounded-xl ${
               isSpeakerMuted
                 ? 'bg-amber-500/20 text-amber-400 border border-amber-500/40'
                 : 'bg-[#2a3942] hover:bg-[#32424c] text-white'
@@ -388,8 +393,9 @@ export const CallModal: React.FC<CallModalProps> = ({
 
           {/* Hang Up (Red WhatsApp Call End Button) */}
           <button
+            type="button"
             onClick={onEndCall}
-            className="min-w-[54px] min-h-[48px] px-3 flex items-center justify-center bg-rose-600 hover:bg-rose-500 text-white rounded-xl shadow-lg transition-all active:scale-95 ml-1"
+            className="wa-press min-w-[54px] min-h-[48px] px-3 flex items-center justify-center bg-rose-600 hover:bg-rose-500 text-white rounded-xl shadow-lg ml-1"
             title="কল শেষ করুন"
             aria-label="কল শেষ"
           >

@@ -69,8 +69,8 @@ export const ProfileSetupModal: React.FC<ProfileSetupModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="w-full max-w-sm bg-[#111b21] border border-[#222e35] rounded-3xl p-6 shadow-2xl text-center relative text-[#e9edef]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85">
+      <div className="wa-pop w-full max-w-sm bg-[#111b21] border border-[#222e35] rounded-3xl p-6 shadow-2xl text-center relative text-[#e9edef]">
         <h2 className="text-xl font-bold mb-1 text-white">প্রোফাইল তৈরি করুন</h2>
         <p className="text-xs text-[#8696a0] mb-5">
           আপনার নাম ও প্রোফাইল ছবি নির্বাচন করুন
@@ -87,7 +87,7 @@ export const ProfileSetupModal: React.FC<ProfileSetupModalProps> = ({
 
         {/* Main Avatar Display & Camera Button */}
         <div
-          className="relative mx-auto w-24 h-24 mb-3 group cursor-pointer"
+          className="wa-press relative mx-auto w-24 h-24 mb-3 group cursor-pointer"
           onClick={() => fileInputRef.current?.click()}
           title="গ্যালারি বা ক্যামেরা থেকে ছবি দিন"
         >
@@ -100,7 +100,7 @@ export const ProfileSetupModal: React.FC<ProfileSetupModalProps> = ({
           </div>
           <button
             type="button"
-            className="absolute bottom-0 right-0 p-2 bg-[#00a884] hover:bg-[#008f6f] text-white rounded-full shadow-md"
+            className="wa-press absolute bottom-0 right-0 p-2 bg-[#00a884] hover:bg-[#008f6f] text-white rounded-full shadow-md"
           >
             <Camera className="w-4 h-4" />
           </button>
@@ -117,7 +117,7 @@ export const ProfileSetupModal: React.FC<ProfileSetupModalProps> = ({
                 key={idx}
                 type="button"
                 onClick={() => setAvatarUrl(preset)}
-                className={`w-9 h-9 rounded-full overflow-hidden border-2 transition-transform active:scale-95 ${
+                className={`wa-press w-9 h-9 rounded-full overflow-hidden border-2 ${
                   avatarUrl === preset ? 'border-white scale-110 shadow-md shadow-[#00a884]/40' : 'border-transparent opacity-75 hover:opacity-100'
                 }`}
               >
@@ -140,7 +140,7 @@ export const ProfileSetupModal: React.FC<ProfileSetupModalProps> = ({
               maxLength={30}
               required
               autoFocus
-              className="w-full bg-[#202c33] border border-[#2a3942] focus:border-[#00a884] rounded-xl px-4 py-3 text-white text-sm outline-none transition-all placeholder:text-[#8696a0]"
+              className="w-full bg-[#202c33] border border-[#2a3942] focus:border-[#00a884] rounded-xl px-4 py-3 text-white text-sm outline-none placeholder:text-[#8696a0]"
             />
           </div>
 
@@ -159,7 +159,7 @@ export const ProfileSetupModal: React.FC<ProfileSetupModalProps> = ({
                 placeholder="username"
                 maxLength={20}
                 required
-                className="w-full bg-[#202c33] border border-[#2a3942] focus:border-[#00a884] rounded-xl pl-8 pr-4 py-2.5 text-sm text-white font-mono outline-none transition-all placeholder:text-[#8696a0]"
+                className="w-full bg-[#202c33] border border-[#2a3942] focus:border-[#00a884] rounded-xl pl-8 pr-4 py-2.5 text-sm text-white font-mono outline-none placeholder:text-[#8696a0]"
               />
             </div>
           </div>
@@ -167,7 +167,7 @@ export const ProfileSetupModal: React.FC<ProfileSetupModalProps> = ({
           <button
             type="submit"
             disabled={!nickname.trim()}
-            className="w-full min-h-[46px] mt-2 flex items-center justify-center gap-2 py-3 px-4 bg-[#00a884] hover:bg-[#008f6f] disabled:opacity-50 text-white font-bold text-sm rounded-xl shadow-lg transition-all active:scale-[0.99]"
+            className="wa-press w-full min-h-[46px] mt-2 flex items-center justify-center gap-2 py-3 px-4 bg-[#00a884] hover:bg-[#008f6f] disabled:opacity-50 text-white font-bold text-sm rounded-xl shadow-lg"
           >
             <Check className="w-4 h-4" />
             <span>হোমে প্রবেশ করুন</span>

@@ -12,9 +12,10 @@ export default defineConfig(() => {
       tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',
+        includeAssets: ['icon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png'],
         manifest: {
           id: '/',
-          name: 'WhatsApp Web | চ্যাট ও কল',
+          name: 'WhatsApp P2P | চ্যাট ও কল',
           short_name: 'WhatsApp',
           description: 'WhatsApp-style messenger with voice call, video call, QR connect, and persistent contacts.',
           theme_color: '#111b21',
@@ -24,16 +25,22 @@ export default defineConfig(() => {
           scope: '/',
           icons: [
             {
-              src: 'https://cdn-icons-png.flaticon.com/512/124/124034.png',
+              src: '/pwa-192x192.png',
               sizes: '192x192',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: 'https://cdn-icons-png.flaticon.com/512/124/124034.png',
+              src: '/pwa-512x512.png',
               sizes: '512x512',
               type: 'image/png',
               purpose: 'any',
+            },
+            {
+              src: '/pwa-maskable-512x512.png',
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'maskable',
             },
           ],
         },

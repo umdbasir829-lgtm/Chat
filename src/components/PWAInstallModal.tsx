@@ -44,11 +44,12 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({ isOpen, onClos
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-xs animate-in fade-in duration-150">
-      <div className="w-full max-w-sm bg-[#111b21] border border-[#2a3942] rounded-3xl p-6 shadow-2xl text-center text-[#e9edef] relative">
+    <div onClick={onClose} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75">
+      <div onClick={(e) => e.stopPropagation()} className="wa-pop w-full max-w-sm bg-[#111b21] border border-[#2a3942] rounded-3xl p-6 shadow-2xl text-center text-[#e9edef] relative">
         <button
+          type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 p-1.5 text-[#8696a0] hover:text-white rounded-full bg-[#202c33]"
+          className="wa-press absolute top-4 right-4 p-1.5 text-[#8696a0] hover:text-white rounded-full bg-[#202c33]"
         >
           <X className="w-4 h-4" />
         </button>
@@ -69,8 +70,9 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({ isOpen, onClos
           </div>
         ) : deferredPrompt ? (
           <button
+            type="button"
             onClick={handleInstallClick}
-            className="w-full py-3 bg-[#00a884] hover:bg-[#008f6f] text-white text-xs font-bold rounded-xl shadow-md transition-all flex items-center justify-center gap-2 active:scale-98"
+            className="wa-press w-full py-3 bg-[#00a884] hover:bg-[#008f6f] text-white text-xs font-bold rounded-xl shadow-md flex items-center justify-center gap-2"
           >
             <Download className="w-4 h-4" />
             <span>এখনই ইনস্টল করুন</span>

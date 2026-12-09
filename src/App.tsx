@@ -12,6 +12,30 @@ import { WebRTCManager } from './utils/webrtc';
 import { soundManager } from './utils/sound';
 import { UserProfile, Contact, ChatMessage, CallState, CallType } from './types';
 
+const DEFAULT_APK_WS_URL = 'wss://ais-pre-ljyjnayl3zjg6vstbgfwy7-910762661731.asia-northeast1.run.app/ws';
+
+function getWebSocketUrl(): string {
+  const envWsUrl = import.meta.env.VITE_WS_URL as string | undefined;
+  if (envWsUrl && envWsUrl.trim()) {
+    return envWsUrl.trim();
+  }
+
+  const isCapacitorNative =
+    typeof window !== 'undefined' &&
+    Boolean(
+      (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.() ||
+      window.location.protocol === 'capacitor:' ||
+      window.location.protocol === 'file:'
+    );
+
+  if (isCapacitorNative) {
+    return DEFAULT_APK_WS_URL;
+  }
+
+  const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+  return `${protocol}//${window.location.host}/ws`;
+}
+
 function getSavedProfile(): UserProfile | null {
   if (typeof window === 'undefined') return null;
   const raw = localStorage.getItem('wa_user_profile');
@@ -51,6 +75,39 @@ function saveChat(username: string, messages: ChatMessage[]) {
   localStorage.setItem(`wa_chat_${username}`, JSON.stringify(trimmed));
 }
 
+function requestNotificationPermission() {
+  if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'default') {
+    Notification.requestPermission().catch(() => {});
+  }
+}
+
+async function showSystemNotification(title: string, body: string, icon?: string) {
+  if (typeof window === 'undefined' || !('Notification' in window)) return;
+  if (Notification.permission !== 'granted') return;
+
+  try {
+    if ('serviceWorker' in navigator) {
+      const reg = await navigator.serviceWorker.ready;
+      if (reg && typeof reg.showNotification === 'function') {
+        await reg.showNotification(title, {
+          body,
+          icon: icon || '/pwa-192x192.png',
+          badge: '/pwa-192x192.png',
+          tag: 'wa-p2p-alert',
+          renotify: true,
+        } as NotificationOptions);
+        return;
+      }
+    }
+    new Notification(title, {
+      body,
+      icon: icon || '/pwa-192x192.png',
+    });
+  } catch {
+    // Fallback ignored if restricted
+  }
+}
+
 export default function App() {
   const [myProfile, setMyProfile] = useState<UserProfile | null>(getSavedProfile());
   const [showProfileSetup, setShowProfileSetup] = useState(!getSavedProfile());
@@ -65,7 +122,7 @@ export default function App() {
   const [isSearchingUser, setIsSearchingUser] = useState(false);
   const [searchUserError, setSearchUserError] = useState<string | null>(null);
 
-  // Floating Notification Banner for background/foreground alerts
+  // Floating Notification Banner for foreground alerts
   const [notification, setNotification] = useState<{
     type: 'message' | 'call';
     senderUsername: string;
@@ -99,10 +156,20 @@ export default function App() {
   const [showScannerQR, setShowScannerQR] = useState(false);
   const [showPWAInstall, setShowPWAInstall] = useState(false);
 
-  // WebSocket & WebRTC Refs
+  // Refs to prevent WebRTCManager teardown when activeContact or callState changes
   const wsRef = useRef<WebSocket | null>(null);
   const webrtcRef = useRef<WebRTCManager | null>(null);
   const reconnectTimeoutRef = useRef<number | null>(null);
+  const activeContactRef = useRef<Contact | null>(activeContact);
+  const callTargetRef = useRef<string>(callState.targetUsername);
+
+  useEffect(() => {
+    activeContactRef.current = activeContact;
+  }, [activeContact]);
+
+  useEffect(() => {
+    callTargetRef.current = callState.targetUsername;
+  }, [callState.targetUsername]);
 
   // Send message over WebSocket
   const sendWs = useCallback((payload: Record<string, unknown>) => {
@@ -116,128 +183,126 @@ export default function App() {
     localStorage.setItem('wa_contacts', JSON.stringify(updated));
   };
 
-  // WebRTC Signal handler to send to target friend
-  const handleSendSignal = useCallback(
-    (signalPayload: any) => {
-      const targetUser = callState.targetUsername || activeContact?.username;
-      if (!targetUser) return;
+  // Select Contact & Load Chat History
+  const handleSelectContact = useCallback((contact: Contact) => {
+    navigator.vibrate?.(8);
+    setActiveContact(contact);
+    const history = getSavedChat(contact.username);
+    setMessages(history);
+    setIsPeerTyping(false);
 
-      sendWs({
-        type: 'signal',
-        targetUsername: targetUser,
-        payload: signalPayload,
-      });
-    },
-    [callState.targetUsername, activeContact, sendWs]
-  );
-
-  // WebRTC callbacks
-  const handleDataChannelOpen = useCallback(() => {}, []);
-  const handleDataChannelClose = useCallback(() => {}, []);
-  const handleMessageReceived = useCallback((_msg: ChatMessage) => {}, []);
-
-  const handleTypingStatus = useCallback((typing: boolean) => {
-    setIsPeerTyping(typing);
+    // Reset unread count
+    setContacts((prev) => {
+      const idx = prev.findIndex((c) => c.username === contact.username);
+      if (idx < 0) return prev;
+      const updated = [...prev];
+      updated[idx] = { ...updated[idx], unreadCount: 0 };
+      localStorage.setItem('wa_contacts', JSON.stringify(updated));
+      return updated;
+    });
   }, []);
 
-  const handleRemoteStream = useCallback((stream: MediaStream) => {
-    console.log('Received remote media stream in App:', stream.getTracks());
-    setRemoteStream(stream);
-  }, []);
-
-  const handleIncomingCall = useCallback(
-    (callType: CallType, offer?: RTCSessionDescriptionInit) => {
-      if (offer) setIncomingCallOffer(offer);
-      setCallState((prev) => ({
-        ...prev,
-        status: 'incoming',
-        type: callType,
-        isCaller: false,
-      }));
-    },
-    []
-  );
-
-  const handleCallAccepted = useCallback((_answer?: RTCSessionDescriptionInit) => {
-    soundManager.playCallConnected();
-    setCallState((prev) => ({
-      ...prev,
-      status: 'connected',
-      startTime: Date.now(),
-    }));
-  }, []);
-
-  const handleCallRejected = useCallback((_reason?: string) => {
-    soundManager.playCallEnded();
-    webrtcRef.current?.stopLocalMedia();
-    setCallState((prev) => ({
-      ...prev,
-      status: 'idle',
-      startTime: null,
-    }));
-    setLocalStream(null);
-    setRemoteStream(null);
-    setIncomingCallOffer(null);
-  }, []);
-
-  const handleCallEnded = useCallback(() => {
-    soundManager.playCallEnded();
-    setCallState((prev) => ({
-      ...prev,
-      status: 'idle',
-      startTime: null,
-      isMuted: false,
-      isVideoOff: false,
-      isScreenSharing: false,
-    }));
-    setLocalStream(null);
-    setRemoteStream(null);
-    setIncomingCallOffer(null);
-  }, []);
-
-  const handlePeerMediaToggled = useCallback((_mediaState: any) => {}, []);
-
-  // Initialize WebRTC
+  // Initialize WebRTC ONCE (uses refs so active calls are never interrupted by state updates)
   useEffect(() => {
     webrtcRef.current = new WebRTCManager({
-      onDataChannelOpen: handleDataChannelOpen,
-      onDataChannelClose: handleDataChannelClose,
-      onMessageReceived: handleMessageReceived,
-      onTypingStatus: handleTypingStatus,
-      onRemoteStream: handleRemoteStream,
-      onIncomingCall: handleIncomingCall,
-      onCallAccepted: handleCallAccepted,
-      onCallRejected: handleCallRejected,
-      onCallEnded: handleCallEnded,
-      onPeerMediaToggled: handlePeerMediaToggled,
-      onSendSignal: handleSendSignal,
+      onDataChannelOpen: () => {},
+      onDataChannelClose: () => {},
+      onMessageReceived: () => {},
+      onTypingStatus: (typing: boolean) => {
+        setIsPeerTyping(typing);
+      },
+      onRemoteStream: (stream: MediaStream) => {
+        console.log('Received remote media stream:', stream.getTracks());
+        setRemoteStream(stream);
+      },
+      onIncomingCall: (callType: CallType, offer?: RTCSessionDescriptionInit) => {
+        if (offer) setIncomingCallOffer(offer);
+        setCallState((prev) => ({
+          ...prev,
+          status: 'incoming',
+          type: callType,
+          isCaller: false,
+        }));
+      },
+      onCallAccepted: () => {
+        soundManager.playCallConnected();
+        setCallState((prev) => ({
+          ...prev,
+          status: 'connected',
+          startTime: Date.now(),
+        }));
+      },
+      onCallRejected: () => {
+        soundManager.playCallEnded();
+        webrtcRef.current?.stopLocalMedia();
+        setCallState((prev) => ({
+          ...prev,
+          status: 'idle',
+          startTime: null,
+        }));
+        setLocalStream(null);
+        setRemoteStream(null);
+        setIncomingCallOffer(null);
+      },
+      onCallEnded: () => {
+        soundManager.playCallEnded();
+        setCallState((prev) => ({
+          ...prev,
+          status: 'idle',
+          startTime: null,
+          isMuted: false,
+          isVideoOff: false,
+          isScreenSharing: false,
+        }));
+        setLocalStream(null);
+        setRemoteStream(null);
+        setIncomingCallOffer(null);
+      },
+      onPeerMediaToggled: () => {},
+      onSendSignal: (signalPayload: unknown) => {
+        const targetUser = callTargetRef.current || activeContactRef.current?.username;
+        if (!targetUser) return;
+
+        sendWs({
+          type: 'signal',
+          targetUsername: targetUser,
+          payload: signalPayload,
+        });
+      },
     });
 
     return () => {
       webrtcRef.current?.cleanupPeerConnection();
     };
-  }, [
-    handleDataChannelOpen,
-    handleDataChannelClose,
-    handleMessageReceived,
-    handleTypingStatus,
-    handleRemoteStream,
-    handleIncomingCall,
-    handleCallAccepted,
-    handleCallRejected,
-    handleCallEnded,
-    handlePeerMediaToggled,
-    handleSendSignal,
-  ]);
+  }, [sendWs]);
+
+  // Add Contact via server lookup
+  const handleAddContact = useCallback((rawUsername: string) => {
+    const clean = rawUsername.trim().toLowerCase().replace(/[@\s]/g, '');
+    if (!clean) return;
+
+    const currentProfile = getSavedProfile();
+    if (currentProfile && clean === currentProfile.username.toLowerCase()) {
+      alert('আপনি নিজের ইউজারনেম ফ্রেন্ড হিসেবে যোগ করতে পারবেন না।');
+      return;
+    }
+
+    setIsSearchingUser(true);
+    setSearchUserError(null);
+
+    sendWs({
+      type: 'find_and_add_user',
+      targetUsername: clean,
+    });
+  }, [sendWs]);
 
   // Connect WebSocket
   useEffect(() => {
     let isMounted = true;
+    let heartbeatId: number | null = null;
 
     const connectWebSocket = () => {
-      const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-      const wsUrl = `${protocol}//${window.location.host}/ws`;
-
+      const wsUrl = getWebSocketUrl();
       const ws = new WebSocket(wsUrl);
       wsRef.current = ws;
 
@@ -254,6 +319,13 @@ export default function App() {
             })
           );
         }
+
+        if (heartbeatId) clearInterval(heartbeatId);
+        heartbeatId = window.setInterval(() => {
+          if (ws.readyState === WebSocket.OPEN) {
+            ws.send(JSON.stringify({ type: 'ping' }));
+          }
+        }, 20000);
       };
 
       ws.onmessage = (event) => {
@@ -276,7 +348,7 @@ export default function App() {
               if (addTarget && addTarget.toLowerCase() !== data.username.toLowerCase()) {
                 setTimeout(() => {
                   handleAddContact(addTarget.toLowerCase());
-                }, 300);
+                }, 250);
               }
               break;
             }
@@ -297,6 +369,46 @@ export default function App() {
             case 'active_users_list': {
               if (Array.isArray(data.users)) {
                 setActiveOnlineUsers(data.users);
+                const onlineMap = new Map<string, { nickname: string; avatarUrl?: string }>();
+                for (const u of data.users) {
+                  onlineMap.set(u.username, { nickname: u.nickname, avatarUrl: u.avatarUrl });
+                }
+
+                // Live-sync isOnline status on all contacts
+                setContacts((prev) => {
+                  let changed = false;
+                  const updated = prev.map((c) => {
+                    const onlineInfo = onlineMap.get(c.username);
+                    const nowOnline = Boolean(onlineInfo);
+                    const nextNick = onlineInfo?.nickname || c.nickname;
+                    const nextAvatar = onlineInfo?.avatarUrl || c.avatarUrl;
+                    if (c.isOnline !== nowOnline || c.nickname !== nextNick || c.avatarUrl !== nextAvatar) {
+                      changed = true;
+                      return { ...c, isOnline: nowOnline, nickname: nextNick, avatarUrl: nextAvatar };
+                    }
+                    return c;
+                  });
+                  if (changed) {
+                    localStorage.setItem('wa_contacts', JSON.stringify(updated));
+                  }
+                  return changed ? updated : prev;
+                });
+
+                // Live-sync active chat header online/offline badge
+                setActiveContact((curr) => {
+                  if (!curr) return curr;
+                  const onlineInfo = onlineMap.get(curr.username);
+                  const nowOnline = Boolean(onlineInfo);
+                  if (curr.isOnline !== nowOnline) {
+                    return {
+                      ...curr,
+                      isOnline: nowOnline,
+                      nickname: onlineInfo?.nickname || curr.nickname,
+                      avatarUrl: onlineInfo?.avatarUrl || curr.avatarUrl,
+                    };
+                  }
+                  return curr;
+                });
               }
               break;
             }
@@ -306,32 +418,33 @@ export default function App() {
               setSearchUserError(null);
               const foundUser = data.user;
 
+              const newOrUpdatedContact: Contact = {
+                username: foundUser.username,
+                nickname: foundUser.nickname,
+                avatarUrl: foundUser.avatarUrl,
+                isOnline: Boolean(foundUser.isOnline ?? true),
+                lastMessage: '',
+                lastMessageTimestamp: Date.now(),
+              };
+
               setContacts((prev) => {
                 const existingIndex = prev.findIndex((c) => c.username === foundUser.username);
-                let updated = [...prev];
+                const updated = [...prev];
                 if (existingIndex >= 0) {
                   updated[existingIndex] = {
                     ...updated[existingIndex],
                     nickname: foundUser.nickname,
                     avatarUrl: foundUser.avatarUrl,
-                    isOnline: true,
+                    isOnline: Boolean(foundUser.isOnline ?? true),
                   };
-                  handleSelectContact(updated[existingIndex]);
                 } else {
-                  const newContact: Contact = {
-                    username: foundUser.username,
-                    nickname: foundUser.nickname,
-                    avatarUrl: foundUser.avatarUrl,
-                    isOnline: true,
-                    lastMessage: '',
-                    lastMessageTimestamp: Date.now(),
-                  };
-                  updated.unshift(newContact);
-                  handleSelectContact(newContact);
+                  updated.unshift(newOrUpdatedContact);
                 }
                 localStorage.setItem('wa_contacts', JSON.stringify(updated));
                 return updated;
               });
+
+              handleSelectContact(newOrUpdatedContact);
               break;
             }
 
@@ -347,7 +460,7 @@ export default function App() {
 
               setContacts((prev) => {
                 const existingIndex = prev.findIndex((c) => c.username === friend.username);
-                let updated = [...prev];
+                const updated = [...prev];
                 if (existingIndex >= 0) {
                   updated[existingIndex] = {
                     ...updated[existingIndex],
@@ -373,45 +486,56 @@ export default function App() {
 
             case 'chat_message': {
               const sender = data.senderUsername;
-              const incomingMsg = {
+              const incomingMsg: ChatMessage = {
                 ...data.message,
                 isMe: false,
                 senderUsername: sender,
               };
 
               soundManager.playMessageReceived();
+              navigator.vibrate?.(40);
 
-              // Update messages if active chat is open with sender
-              setActiveContact((currentActive) => {
-                if (currentActive && currentActive.username === sender) {
+              const currentActive = activeContactRef.current;
+              const isChatOpen = Boolean(currentActive && currentActive.username === sender);
+
+              const preview =
+                incomingMsg.type === 'image'
+                  ? '📷 ফটো'
+                  : incomingMsg.type === 'audio'
+                  ? '🎤 ভয়েস মেসেজ'
+                  : incomingMsg.type === 'file'
+                  ? '📄 ফাইল'
+                  : incomingMsg.content || '';
+
+              if (isChatOpen && !document.hidden) {
+                setMessages((prev) => [...prev, incomingMsg]);
+              } else {
+                if (isChatOpen) {
                   setMessages((prev) => [...prev, incomingMsg]);
-                } else {
-                  // Show floating top notification banner if chat is not open!
-                  setNotification({
-                    type: 'message',
-                    senderUsername: sender,
-                    senderNickname: data.senderNickname || sender,
-                    senderAvatar: data.senderAvatar,
-                    content: incomingMsg.content || 'নতুন বার্তা',
-                  });
                 }
-                return currentActive;
-              });
+                setNotification({
+                  type: 'message',
+                  senderUsername: sender,
+                  senderNickname: data.senderNickname || sender,
+                  senderAvatar: data.senderAvatar,
+                  content: preview || 'নতুন বার্তা',
+                });
+
+                if (document.hidden) {
+                  showSystemNotification(
+                    data.senderNickname || sender,
+                    preview || 'নতুন মেসেজ এসেছে',
+                    data.senderAvatar
+                  );
+                }
+              }
 
               const prevChat = getSavedChat(sender);
               saveChat(sender, [...prevChat, incomingMsg]);
 
               setContacts((prev) => {
                 const existingIndex = prev.findIndex((c) => c.username === sender);
-                let updated = [...prev];
-                const preview =
-                  incomingMsg.type === 'image'
-                    ? '📷 ফটো'
-                    : incomingMsg.type === 'audio'
-                    ? '🎤 ভয়েস মেসেজ'
-                    : incomingMsg.type === 'file'
-                    ? '📄 ফাইল'
-                    : incomingMsg.content || '';
+                const updated = [...prev];
 
                 if (existingIndex >= 0) {
                   const target = updated[existingIndex];
@@ -421,7 +545,8 @@ export default function App() {
                     lastMessageTimestamp: incomingMsg.timestamp,
                     avatarUrl: data.senderAvatar || target.avatarUrl,
                     nickname: data.senderNickname || target.nickname,
-                    unreadCount: (activeContact?.username === sender ? 0 : (target.unreadCount || 0) + 1),
+                    isOnline: true,
+                    unreadCount: isChatOpen ? 0 : (target.unreadCount || 0) + 1,
                   };
                 } else {
                   updated.unshift({
@@ -431,7 +556,7 @@ export default function App() {
                     lastMessage: preview,
                     lastMessageTimestamp: incomingMsg.timestamp,
                     isOnline: true,
-                    unreadCount: 1,
+                    unreadCount: isChatOpen ? 0 : 1,
                   });
                 }
                 localStorage.setItem('wa_contacts', JSON.stringify(updated));
@@ -441,17 +566,16 @@ export default function App() {
             }
 
             case 'peer_typing': {
-              setActiveContact((currentActive) => {
-                if (currentActive && currentActive.username === data.senderUsername) {
-                  setIsPeerTyping(Boolean(data.isTyping));
-                }
-                return currentActive;
-              });
+              if (activeContactRef.current && activeContactRef.current.username === data.senderUsername) {
+                setIsPeerTyping(Boolean(data.isTyping));
+              }
               break;
             }
 
             case 'signal': {
               if (data.payload?.type === 'call_request') {
+                callTargetRef.current = data.senderUsername;
+                navigator.vibrate?.([400, 200, 400, 200, 400]);
                 setCallState((prev) => ({
                   ...prev,
                   status: 'incoming',
@@ -465,7 +589,6 @@ export default function App() {
                   setIncomingCallOffer(data.payload.offer);
                 }
 
-                // Show top notification banner for call
                 setNotification({
                   type: 'call',
                   senderUsername: data.senderUsername,
@@ -473,6 +596,14 @@ export default function App() {
                   senderAvatar: data.senderAvatar,
                   callType: data.payload.callType,
                 });
+
+                if (document.hidden) {
+                  showSystemNotification(
+                    data.senderNickname || data.senderUsername,
+                    data.payload.callType === 'video' ? 'ইনকামিং ভিডিও কল আসছে...' : 'ইনকামিং ভয়েস কল আসছে...',
+                    data.senderAvatar
+                  );
+                }
               } else {
                 webrtcRef.current?.handleSignal(data.payload);
               }
@@ -488,10 +619,11 @@ export default function App() {
       };
 
       ws.onclose = () => {
+        if (heartbeatId) clearInterval(heartbeatId);
         if (!isMounted) return;
         reconnectTimeoutRef.current = window.setTimeout(() => {
           connectWebSocket();
-        }, 2000);
+        }, 1800);
       };
     };
 
@@ -499,15 +631,17 @@ export default function App() {
 
     return () => {
       isMounted = false;
+      if (heartbeatId) clearInterval(heartbeatId);
       if (reconnectTimeoutRef.current) {
         clearTimeout(reconnectTimeoutRef.current);
       }
       wsRef.current?.close();
     };
-  }, []);
+  }, [handleAddContact, handleSelectContact]);
 
   // Save profile & update username/nickname on server
   const handleSaveProfile = (nickname: string, username: string, avatarUrl?: string) => {
+    requestNotificationPermission();
     const oldProfile = getSavedProfile();
     const profile: UserProfile = { username, nickname, avatarUrl };
     setMyProfile(profile);
@@ -521,25 +655,6 @@ export default function App() {
       username,
       nickname,
       avatarUrl,
-    });
-  };
-
-  // Add Contact via server lookup
-  const handleAddContact = (rawUsername: string) => {
-    const clean = rawUsername.trim().toLowerCase().replace(/[@\s]/g, '');
-    if (!clean) return;
-
-    if (myProfile && clean === myProfile.username.toLowerCase()) {
-      alert('আপনি নিজের ইউজারনেম ফ্রেন্ড হিসেবে যোগ করতে পারবেন না।');
-      return;
-    }
-
-    setIsSearchingUser(true);
-    setSearchUserError(null);
-
-    sendWs({
-      type: 'find_and_add_user',
-      targetUsername: clean,
     });
   };
 
@@ -569,24 +684,6 @@ export default function App() {
     saveChat(activeContact.username, updated);
   };
 
-  // Select Contact & Load Chat History
-  const handleSelectContact = (contact: Contact) => {
-    setActiveContact(contact);
-    const history = getSavedChat(contact.username);
-    setMessages(history);
-    setIsPeerTyping(false);
-
-    // Reset unread count
-    setContacts((prev) => {
-      const idx = prev.findIndex((c) => c.username === contact.username);
-      if (idx < 0) return prev;
-      const updated = [...prev];
-      updated[idx] = { ...updated[idx], unreadCount: 0 };
-      localStorage.setItem('wa_contacts', JSON.stringify(updated));
-      return updated;
-    });
-  };
-
   // Send Message
   const handleSendMessage = (
     content: string,
@@ -594,6 +691,7 @@ export default function App() {
     fileMeta?: { fileName?: string; fileSize?: number; fileType?: string }
   ) => {
     if (!activeContact || !myProfile) return;
+    requestNotificationPermission();
 
     const msgId = 'msg_' + Math.random().toString(36).substring(2, 9) + '_' + Date.now();
     const newMsg: ChatMessage = {
@@ -672,11 +770,19 @@ export default function App() {
   // Start Call
   const handleStartCall = async (type: CallType) => {
     if (!activeContact) return;
+    requestNotificationPermission();
 
-    if (!activeContact.isOnline) {
+    const isFriendOnline =
+      activeContact.isOnline ||
+      activeOnlineUsers.some((u) => u.username === activeContact.username);
+
+    if (!isFriendOnline) {
       alert(`"${activeContact.nickname}" বর্তমানে অফলাইনে আছেন। এই মুহূর্তে কল করা সম্ভব নয়।`);
       return;
     }
+
+    // Set ref BEFORE starting WebRTC offer so signals have exact targetUsername
+    callTargetRef.current = activeContact.username;
 
     try {
       const stream = await webrtcRef.current?.startCall(type);
@@ -702,7 +808,10 @@ export default function App() {
   // Accept Incoming Call
   const handleAcceptCall = async () => {
     soundManager.stopRinging();
+    navigator.vibrate?.(20);
     setNotification(null);
+    callTargetRef.current = callState.targetUsername;
+
     try {
       const stream = await webrtcRef.current?.acceptIncomingCall(
         callState.type,
@@ -724,11 +833,13 @@ export default function App() {
 
   const handleRejectCall = () => {
     soundManager.stopRinging();
+    navigator.vibrate?.(15);
     setNotification(null);
-    if (callState.targetUsername) {
+    const target = callTargetRef.current || callState.targetUsername;
+    if (target) {
       sendWs({
         type: 'signal',
-        targetUsername: callState.targetUsername,
+        targetUsername: target,
         payload: {
           type: 'call_reject',
           reason: 'declined',
@@ -737,11 +848,13 @@ export default function App() {
     }
     setCallState((prev) => ({ ...prev, status: 'idle' }));
     setIncomingCallOffer(null);
+    callTargetRef.current = '';
   };
 
   const handleEndCall = () => {
     webrtcRef.current?.stopLocalMedia();
-    const target = callState.targetUsername || activeContact?.username;
+    navigator.vibrate?.(15);
+    const target = callTargetRef.current || callState.targetUsername || activeContact?.username;
     if (target) {
       sendWs({
         type: 'signal',
@@ -751,7 +864,19 @@ export default function App() {
         },
       });
     }
-    handleCallEnded();
+    soundManager.playCallEnded();
+    setCallState((prev) => ({
+      ...prev,
+      status: 'idle',
+      startTime: null,
+      isMuted: false,
+      isVideoOff: false,
+      isScreenSharing: false,
+    }));
+    setLocalStream(null);
+    setRemoteStream(null);
+    setIncomingCallOffer(null);
+    callTargetRef.current = '';
   };
 
   const handleToggleMute = () => {
@@ -844,7 +969,7 @@ export default function App() {
         onClose={() => setShowPWAInstall(false)}
       />
 
-      {/* Profile Setup / Edit Modal (Allows editing Username & Name) */}
+      {/* Profile Setup / Edit Modal */}
       <ProfileSetupModal
         isOpen={showProfileSetup}
         initialNickname={myProfile?.nickname}
@@ -877,12 +1002,13 @@ export default function App() {
       <IncomingCallDialog
         isOpen={callState.status === 'incoming'}
         callerName={callState.targetNickname || 'বন্ধু'}
+        callerAvatar={callState.targetAvatar}
         callType={callState.type}
         onAccept={handleAcceptCall}
         onReject={handleRejectCall}
       />
 
-      {/* Active Voice/Video Call Overlay (WhatsApp Call UI) */}
+      {/* Active Voice/Video Call Overlay */}
       <CallModal
         callState={callState}
         remoteNickname={callState.targetNickname || 'বন্ধু'}

@@ -301,14 +301,15 @@ export const WhatsAppChatView: React.FC<WhatsAppChatViewProps> = ({
 
       {/* Top Header - WhatsApp Style or Selection Mode Toolbar */}
       {isSelectionMode ? (
-        <header className="h-16 px-4 bg-[#202c33] flex items-center justify-between border-b border-[#2a3942] shrink-0 z-20 animate-in fade-in duration-100">
+        <header className="h-16 pt-safe px-4 bg-[#202c33] flex items-center justify-between border-b border-[#2a3942] shrink-0 z-20">
           <div className="flex items-center gap-3">
             <button
+              type="button"
               onClick={() => {
                 setIsSelectionMode(false);
                 setSelectedMessageIds([]);
               }}
-              className="p-2 text-[#aebac1] hover:text-white rounded-full hover:bg-[#2a3942] transition-colors"
+              className="wa-press p-2 text-[#aebac1] hover:text-white rounded-full hover:bg-[#2a3942]"
               title="বন্ধ করুন"
               aria-label="বন্ধ করুন"
             >
@@ -321,6 +322,7 @@ export const WhatsAppChatView: React.FC<WhatsAppChatViewProps> = ({
 
           <div className="flex items-center gap-1">
             <button
+              type="button"
               onClick={() => {
                 const textContents = messages
                   .filter((m) => selectedMessageIds.includes(m.id) && m.type === 'text' && m.content)
@@ -333,7 +335,7 @@ export const WhatsAppChatView: React.FC<WhatsAppChatViewProps> = ({
                 setIsSelectionMode(false);
                 setSelectedMessageIds([]);
               }}
-              className="p-2.5 text-[#aebac1] hover:text-white hover:bg-[#2a3942] rounded-full transition-colors flex items-center gap-1.5 text-xs font-semibold"
+              className="wa-press p-2.5 text-[#aebac1] hover:text-white hover:bg-[#2a3942] rounded-full flex items-center gap-1.5 text-xs font-semibold"
               title="কপি করুন"
               aria-label="কপি করুন"
             >
@@ -341,8 +343,9 @@ export const WhatsAppChatView: React.FC<WhatsAppChatViewProps> = ({
             </button>
 
             <button
+              type="button"
               onClick={() => setShowSelectedDeleteConfirm(true)}
-              className="p-2.5 text-[#aebac1] hover:text-rose-400 hover:bg-[#2a3942] rounded-full transition-colors flex items-center gap-1.5 text-xs font-semibold"
+              className="wa-press p-2.5 text-[#aebac1] hover:text-rose-400 hover:bg-[#2a3942] rounded-full flex items-center gap-1.5 text-xs font-semibold"
               title="ডিলিট করুন"
               aria-label="ডিলিট করুন"
             >
@@ -351,11 +354,12 @@ export const WhatsAppChatView: React.FC<WhatsAppChatViewProps> = ({
           </div>
         </header>
       ) : (
-        <header className="h-16 px-2 sm:px-4 bg-[#202c33] flex items-center justify-between border-b border-[#2a3942] shrink-0 z-20">
+        <header className="h-16 pt-safe px-2 sm:px-4 bg-[#202c33] flex items-center justify-between border-b border-[#2a3942] shrink-0 z-20">
           <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
             <button
+              type="button"
               onClick={onBack}
-              className="p-2 text-[#aebac1] hover:text-white rounded-full hover:bg-[#2a3942] transition-colors"
+              className="wa-press p-2 text-[#aebac1] hover:text-white rounded-full hover:bg-[#2a3942]"
               title="ফিরে যান"
               aria-label="ফিরে যান"
             >
@@ -365,7 +369,7 @@ export const WhatsAppChatView: React.FC<WhatsAppChatViewProps> = ({
             {/* Clickable Profile Avatar & Name */}
             <div
               onClick={() => setShowProfileModal(true)}
-              className="flex items-center gap-2.5 min-w-0 cursor-pointer group"
+              className="wa-press flex items-center gap-2.5 min-w-0 cursor-pointer group"
               title="প্রোফাইল দেখুন"
             >
               <div className="relative w-10 h-10 rounded-full overflow-hidden bg-[#111b21] border border-[#2a3942] flex items-center justify-center shrink-0">
@@ -380,7 +384,7 @@ export const WhatsAppChatView: React.FC<WhatsAppChatViewProps> = ({
               </div>
 
               <div className="min-w-0 flex-1">
-                <h2 className="text-sm font-bold text-white truncate leading-tight group-hover:text-[#00a884] transition-colors">
+                <h2 className="text-sm font-bold text-white truncate leading-tight group-hover:text-[#00a884]">
                   {contact.nickname}
                 </h2>
                 <div className="text-[11px] text-[#8696a0] truncate leading-tight flex items-center gap-1">
@@ -398,8 +402,9 @@ export const WhatsAppChatView: React.FC<WhatsAppChatViewProps> = ({
 
           <div className="flex items-center gap-0.5 sm:gap-1.5 shrink-0">
             <button
+              type="button"
               onClick={() => onStartCall('audio')}
-              className="p-2 text-[#aebac1] hover:text-white hover:bg-[#2a3942] rounded-full transition-colors"
+              className="wa-press p-2.5 text-[#aebac1] hover:text-white hover:bg-[#2a3942] rounded-full"
               title="ভয়েস কল"
               aria-label="ভয়েস কল"
             >
@@ -407,8 +412,9 @@ export const WhatsAppChatView: React.FC<WhatsAppChatViewProps> = ({
             </button>
 
             <button
+              type="button"
               onClick={() => onStartCall('video')}
-              className="p-2 text-[#aebac1] hover:text-white hover:bg-[#2a3942] rounded-full transition-colors"
+              className="wa-press p-2.5 text-[#aebac1] hover:text-white hover:bg-[#2a3942] rounded-full"
               title="ভিডিও কল"
               aria-label="ভিডিও কল"
             >
@@ -417,8 +423,9 @@ export const WhatsAppChatView: React.FC<WhatsAppChatViewProps> = ({
 
             <div className="relative">
               <button
+                type="button"
                 onClick={() => setShowMenu(!showMenu)}
-                className="p-2 text-[#aebac1] hover:text-white hover:bg-[#2a3942] rounded-full transition-colors"
+                className="wa-press p-2.5 text-[#aebac1] hover:text-white hover:bg-[#2a3942] rounded-full"
                 title="মেনু"
                 aria-label="মেনু"
               >
@@ -426,34 +433,37 @@ export const WhatsAppChatView: React.FC<WhatsAppChatViewProps> = ({
               </button>
 
               {showMenu && (
-                <div className="absolute top-12 right-0 w-48 bg-[#202c33] border border-[#2a3942] rounded-2xl p-1.5 shadow-2xl z-40 animate-in fade-in zoom-in-95 duration-100">
+                <div className="wa-pop absolute top-12 right-0 w-48 bg-[#202c33] border border-[#2a3942] rounded-2xl p-1.5 shadow-2xl z-40">
                   <button
+                    type="button"
                     onClick={() => {
                       setShowMenu(false);
                       setShowProfileModal(true);
                     }}
-                    className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs text-[#e9edef] hover:bg-[#111b21] rounded-xl text-left transition-colors"
+                    className="wa-press w-full flex items-center gap-2.5 px-3 py-2.5 text-xs text-[#e9edef] hover:bg-[#111b21] rounded-xl text-left"
                   >
                     <User className="w-4 h-4 text-[#00a884]" />
                     <span>ভিউ প্রোফাইল</span>
                   </button>
                   <button
+                    type="button"
                     onClick={() => {
                       setShowMenu(false);
                       setShowClearConfirm(true);
                     }}
-                    className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs text-[#e9edef] hover:bg-[#111b21] rounded-xl text-left transition-colors"
+                    className="wa-press w-full flex items-center gap-2.5 px-3 py-2.5 text-xs text-[#e9edef] hover:bg-[#111b21] rounded-xl text-left"
                   >
                     <Trash2 className="w-4 h-4 text-amber-400" />
                     <span>চ্যাট মুছুন (Clear)</span>
                   </button>
 
                   <button
+                    type="button"
                     onClick={() => {
                       setShowMenu(false);
                       setShowDeleteConfirm(true);
                     }}
-                    className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs text-rose-400 hover:bg-[#111b21] rounded-xl text-left transition-colors"
+                    className="wa-press w-full flex items-center gap-2.5 px-3 py-2.5 text-xs text-rose-400 hover:bg-[#111b21] rounded-xl text-left"
                   >
                     <X className="w-4 h-4" />
                     <span>ফ্রেন্ড ডিলিট করুন</span>
@@ -596,33 +606,36 @@ export const WhatsAppChatView: React.FC<WhatsAppChatViewProps> = ({
 
       {/* Floating Attachment Menu */}
       {showAttachMenu && (
-        <div className="absolute bottom-16 left-12 bg-[#202c33] border border-[#2a3942] rounded-2xl p-2 shadow-2xl z-40 flex flex-col gap-1 w-44 animate-in fade-in duration-100">
+        <div className="wa-pop absolute bottom-16 left-12 bg-[#202c33] border border-[#2a3942] rounded-2xl p-2 shadow-2xl z-40 flex flex-col gap-1 w-44">
           <button
+            type="button"
             onClick={() => {
               imageInputRef.current?.click();
               setShowAttachMenu(false);
             }}
-            className="flex items-center gap-2 px-3 py-2 text-xs text-white hover:bg-[#111b21] rounded-xl text-left transition-colors"
+            className="wa-press flex items-center gap-2 px-3 py-2.5 text-xs text-white hover:bg-[#111b21] rounded-xl text-left"
           >
             <ImageIcon className="w-4 h-4 text-[#00a884]" />
             <span>গ্যালারি ছবি</span>
           </button>
           <button
+            type="button"
             onClick={() => {
               cameraInputRef.current?.click();
               setShowAttachMenu(false);
             }}
-            className="flex items-center gap-2 px-3 py-2 text-xs text-white hover:bg-[#111b21] rounded-xl text-left transition-colors"
+            className="wa-press flex items-center gap-2 px-3 py-2.5 text-xs text-white hover:bg-[#111b21] rounded-xl text-left"
           >
             <Camera className="w-4 h-4 text-[#3b82f6]" />
             <span>ক্যামেরা ছবি</span>
           </button>
           <button
+            type="button"
             onClick={() => {
               fileInputRef.current?.click();
               setShowAttachMenu(false);
             }}
-            className="flex items-center gap-2 px-3 py-2 text-xs text-white hover:bg-[#111b21] rounded-xl text-left transition-colors"
+            className="wa-press flex items-center gap-2 px-3 py-2.5 text-xs text-white hover:bg-[#111b21] rounded-xl text-left"
           >
             <Paperclip className="w-4 h-4 text-[#8b5cf6]" />
             <span>ফাইল / ডকুমেন্ট</span>
@@ -632,21 +645,22 @@ export const WhatsAppChatView: React.FC<WhatsAppChatViewProps> = ({
 
       {/* Floating Emoji Bar */}
       {showEmojiPicker && (
-        <div className="absolute bottom-16 inset-x-3 sm:left-4 sm:right-auto sm:w-80 bg-[#202c33] border border-[#2a3942] rounded-2xl p-2.5 shadow-2xl z-30 flex flex-wrap gap-2 animate-in fade-in duration-100">
+        <div className="wa-pop absolute bottom-16 inset-x-3 sm:left-4 sm:right-auto sm:w-80 bg-[#202c33] border border-[#2a3942] rounded-2xl p-2.5 shadow-2xl z-30 flex flex-wrap gap-2">
           <div className="w-full flex items-center justify-between text-xs text-[#8696a0] mb-1">
             <span>ইমোজি</span>
-            <button onClick={() => setShowEmojiPicker(false)} className="text-[#8696a0] hover:text-white p-1">
+            <button type="button" onClick={() => setShowEmojiPicker(false)} className="wa-press text-[#8696a0] hover:text-white p-1">
               <X className="w-4 h-4" />
             </button>
           </div>
           {emojis.map((emoji) => (
             <button
               key={emoji}
+              type="button"
               onClick={() => {
                 setInputText((prev) => prev + emoji);
                 setShowEmojiPicker(false);
               }}
-              className="text-xl p-1.5 hover:bg-[#111b21] rounded-lg transition-transform active:scale-95"
+              className="wa-press text-xl p-1.5 hover:bg-[#111b21] rounded-lg"
             >
               {emoji}
             </button>
@@ -654,7 +668,7 @@ export const WhatsAppChatView: React.FC<WhatsAppChatViewProps> = ({
         </div>
       )}
 
-      {/* Bottom Input Bar - Guaranteed Mobile Fit with Gorgeous Polished Buttons */}
+      {/* Bottom Input Bar - Guaranteed Mobile Fit with Instant Press Response */}
       <div className="p-2 sm:p-2.5 bg-[#202c33] border-t border-[#2a3942] shrink-0 pb-safe z-20">
         {isRecordingAudio ? (
           <div className="flex items-center justify-between gap-3 bg-[#111b21] border border-rose-800/80 rounded-2xl px-4 py-2.5 shadow-xl">
@@ -664,14 +678,16 @@ export const WhatsAppChatView: React.FC<WhatsAppChatViewProps> = ({
             </div>
             <div className="flex items-center gap-2">
               <button
+                type="button"
                 onClick={cancelRecordingAudio}
-                className="min-h-[40px] px-4 bg-[#202c33] hover:bg-[#2a3942] border border-[#2f3d45] text-[#e9edef] text-xs font-semibold rounded-xl transition-all active:scale-95"
+                className="wa-press min-h-[40px] px-4 bg-[#202c33] hover:bg-[#2a3942] border border-[#2f3d45] text-[#e9edef] text-xs font-semibold rounded-xl"
               >
                 বাতিল
               </button>
               <button
+                type="button"
                 onClick={stopRecordingAudio}
-                className="min-h-[40px] px-5 bg-[#00a884] hover:bg-[#008f6f] text-white text-xs font-bold rounded-xl shadow-md flex items-center gap-1.5 transition-all active:scale-95"
+                className="wa-press min-h-[40px] px-5 bg-[#00a884] hover:bg-[#008f6f] text-white text-xs font-bold rounded-xl shadow-md flex items-center gap-1.5"
               >
                 <Square className="w-4 h-4 fill-current" />
                 <span>পাঠান</span>
@@ -684,7 +700,7 @@ export const WhatsAppChatView: React.FC<WhatsAppChatViewProps> = ({
               <button
                 type="button"
                 onClick={() => setShowEmojiPicker(!showEmojiPicker)}
-                className="p-1.5 text-[#8696a0] hover:text-white rounded-full transition-colors shrink-0"
+                className="wa-press p-1.5 text-[#8696a0] hover:text-white rounded-full shrink-0"
                 title="ইমোজি"
                 aria-label="ইমোজি"
               >
@@ -703,7 +719,7 @@ export const WhatsAppChatView: React.FC<WhatsAppChatViewProps> = ({
               <button
                 type="button"
                 onClick={() => setShowAttachMenu(!showAttachMenu)}
-                className="p-1.5 text-[#8696a0] hover:text-white rounded-full transition-colors shrink-0"
+                className="wa-press p-1.5 text-[#8696a0] hover:text-white rounded-full shrink-0"
                 title="ফাইল ও ছবি"
                 aria-label="ফাইল পাঠান"
               >
@@ -713,7 +729,7 @@ export const WhatsAppChatView: React.FC<WhatsAppChatViewProps> = ({
               <button
                 type="button"
                 onClick={() => cameraInputRef.current?.click()}
-                className="p-1.5 text-[#8696a0] hover:text-white rounded-full transition-colors shrink-0 hidden xs:block"
+                className="wa-press p-1.5 text-[#8696a0] hover:text-white rounded-full shrink-0 hidden xs:block"
                 title="ক্যামেরা"
                 aria-label="ক্যামেরা"
               >
@@ -724,7 +740,7 @@ export const WhatsAppChatView: React.FC<WhatsAppChatViewProps> = ({
             <button
               type="button"
               onClick={inputText.trim() ? handleSend : startRecordingAudio}
-              className="w-12 h-12 rounded-full bg-[#00a884] hover:bg-[#008f6f] active:scale-95 text-white flex items-center justify-center shrink-0 shadow-lg transition-all"
+              className="wa-press w-12 h-12 rounded-full bg-[#00a884] hover:bg-[#008f6f] text-white flex items-center justify-center shrink-0 shadow-lg"
               title={inputText.trim() ? 'বার্তা পাঠান' : 'ভয়েস রেকর্ড'}
               aria-label={inputText.trim() ? 'বার্তা পাঠান' : 'ভয়েস রেকর্ড'}
             >
@@ -744,11 +760,18 @@ export const WhatsAppChatView: React.FC<WhatsAppChatViewProps> = ({
 
       {/* Message Action Modal with WhatsApp Select Option */}
       {selectedMessageForAction && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="w-full max-w-xs bg-[#111b21] border border-[#2a3942] rounded-3xl p-5 shadow-2xl text-[#e9edef] relative text-center">
+        <div
+          onClick={() => setSelectedMessageForAction(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="wa-pop w-full max-w-xs bg-[#111b21] border border-[#2a3942] rounded-3xl p-5 shadow-2xl text-[#e9edef] relative text-center"
+          >
             <button
+              type="button"
               onClick={() => setSelectedMessageForAction(null)}
-              className="absolute top-3 right-3 p-1.5 text-[#8696a0] hover:text-white rounded-full bg-[#202c33]"
+              className="wa-press absolute top-3 right-3 p-1.5 text-[#8696a0] hover:text-white rounded-full bg-[#202c33]"
             >
               <X className="w-4 h-4" />
             </button>
@@ -757,13 +780,14 @@ export const WhatsAppChatView: React.FC<WhatsAppChatViewProps> = ({
 
             <div className="space-y-2.5">
               <button
+                type="button"
                 onClick={() => {
                   const mId = selectedMessageForAction.id;
                   setSelectedMessageForAction(null);
                   setIsSelectionMode(true);
                   setSelectedMessageIds([mId]);
                 }}
-                className="w-full flex items-center justify-center gap-2.5 py-3 px-4 bg-[#202c33] hover:bg-[#2a3942] border border-[#2f3d45] text-white text-xs font-bold rounded-xl transition-all shadow-md active:scale-98"
+                className="wa-press w-full flex items-center justify-center gap-2.5 py-3 px-4 bg-[#202c33] hover:bg-[#2a3942] border border-[#2f3d45] text-white text-xs font-bold rounded-xl shadow-md"
               >
                 <CheckSquare className="w-4 h-4 text-[#00a884]" />
                 <span>মেসেজ সিলেক্ট করুন (Select)</span>
@@ -771,15 +795,16 @@ export const WhatsAppChatView: React.FC<WhatsAppChatViewProps> = ({
 
               {selectedMessageForAction.type === 'text' && selectedMessageForAction.content && (
                 <button
+                  type="button"
                   onClick={() => {
                     navigator.clipboard.writeText(selectedMessageForAction.content || '');
                     setCopiedMsgId(selectedMessageForAction.id);
                     setTimeout(() => {
                       setCopiedMsgId(null);
                       setSelectedMessageForAction(null);
-                    }, 1200);
+                    }, 900);
                   }}
-                  className="w-full flex items-center justify-center gap-2.5 py-3 px-4 bg-[#202c33] hover:bg-[#2a3942] border border-[#2f3d45] text-white text-xs font-semibold rounded-xl transition-all shadow-md active:scale-98"
+                  className="wa-press w-full flex items-center justify-center gap-2.5 py-3 px-4 bg-[#202c33] hover:bg-[#2a3942] border border-[#2f3d45] text-white text-xs font-semibold rounded-xl shadow-md"
                 >
                   {copiedMsgId ? <Check className="w-4 h-4 text-[#00a884]" /> : <Copy className="w-4 h-4 text-[#00a884]" />}
                   <span>{copiedMsgId ? 'কপি হয়েছে!' : 'টেক্সট কপি করুন'}</span>
@@ -787,13 +812,14 @@ export const WhatsAppChatView: React.FC<WhatsAppChatViewProps> = ({
               )}
 
               <button
+                type="button"
                 onClick={() => {
                   if (onDeleteMessage) {
                     onDeleteMessage(selectedMessageForAction.id);
                   }
                   setSelectedMessageForAction(null);
                 }}
-                className="w-full flex items-center justify-center gap-2.5 py-3 px-4 bg-rose-600/20 hover:bg-rose-600 border border-rose-500/40 text-rose-200 hover:text-white text-xs font-bold rounded-xl transition-all shadow-md active:scale-98"
+                className="wa-press w-full flex items-center justify-center gap-2.5 py-3 px-4 bg-rose-600/20 hover:bg-rose-600 border border-rose-500/40 text-rose-200 hover:text-white text-xs font-bold rounded-xl shadow-md"
               >
                 <Trash2 className="w-4 h-4 text-rose-400" />
                 <span>এই মেসেজটি মুছুন</span>
@@ -805,11 +831,15 @@ export const WhatsAppChatView: React.FC<WhatsAppChatViewProps> = ({
 
       {/* Lightbox for Previewing Images */}
       {selectedImagePreview && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md">
-          <div className="relative max-w-3xl max-h-[90vh]">
+        <div
+          onClick={() => setSelectedImagePreview(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90"
+        >
+          <div className="wa-pop relative max-w-3xl max-h-[90vh]" onClick={(e) => e.stopPropagation()}>
             <button
+              type="button"
               onClick={() => setSelectedImagePreview(null)}
-              className="absolute -top-10 right-0 p-2 text-[#aebac1] hover:text-white"
+              className="wa-press absolute -top-10 right-0 p-2 text-[#aebac1] hover:text-white"
             >
               <X className="w-6 h-6" />
             </button>
