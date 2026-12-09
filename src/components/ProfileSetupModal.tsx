@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { Camera, Check, User, Sparkles } from 'lucide-react';
+import { Camera, Check, User, Smartphone, X } from 'lucide-react';
 
 interface ProfileSetupModalProps {
   isOpen: boolean;
@@ -7,6 +7,8 @@ interface ProfileSetupModalProps {
   initialUsername?: string;
   initialAvatar?: string;
   onSave: (nickname: string, username: string, avatarUrl?: string) => void;
+  onClose?: () => void;
+  onOpenInstall?: () => void;
 }
 
 // 6 colorful default SVG avatars
@@ -25,6 +27,8 @@ export const ProfileSetupModal: React.FC<ProfileSetupModalProps> = ({
   initialUsername = '',
   initialAvatar = '',
   onSave,
+  onClose,
+  onOpenInstall,
 }) => {
   const [nickname, setNickname] = useState(initialNickname || '');
   const [username, setUsername] = useState(
@@ -71,6 +75,17 @@ export const ProfileSetupModal: React.FC<ProfileSetupModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85">
       <div className="wa-pop w-full max-w-sm bg-[#111b21] border border-[#222e35] rounded-3xl p-6 shadow-2xl text-center relative text-[#e9edef]">
+        {onClose && (
+          <button
+            type="button"
+            onClick={onClose}
+            className="wa-press absolute top-4 right-4 p-2 text-[#8696a0] hover:text-white hover:bg-[#202c33] rounded-full"
+            title="বন্ধ করুন"
+            aria-label="বন্ধ করুন"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        )}
         <h2 className="text-xl font-bold mb-1 text-white">প্রোফাইল তৈরি করুন</h2>
         <p className="text-xs text-[#8696a0] mb-5">
           আপনার নাম ও প্রোফাইল ছবি নির্বাচন করুন
@@ -173,6 +188,17 @@ export const ProfileSetupModal: React.FC<ProfileSetupModalProps> = ({
             <span>হোমে প্রবেশ করুন</span>
           </button>
         </form>
+
+        {onOpenInstall && (
+          <button
+            type="button"
+            onClick={onOpenInstall}
+            className="wa-press w-full mt-3 flex items-center justify-center gap-2 py-2.5 px-4 bg-[#202c33] hover:bg-[#2a3942] border border-[#2a3942] text-[#00a884] font-semibold text-xs rounded-xl"
+          >
+            <Smartphone className="w-4 h-4" />
+            <span>মোবাইলে অ্যাপ ইনস্টল করুন</span>
+          </button>
+        )}
       </div>
     </div>
   );

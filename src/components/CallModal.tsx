@@ -171,7 +171,7 @@ export const CallModal: React.FC<CallModalProps> = ({
   return (
     <div
       ref={containerRef}
-      className="fixed inset-0 z-50 flex flex-col bg-[#0b141a] text-white select-none h-[100dvh] w-screen overflow-hidden font-sans"
+      className="fixed inset-0 z-50 flex flex-col bg-[#0b141a] text-white select-none h-[100dvh] w-full overflow-hidden font-sans"
     >
       <audio ref={remoteAudioRef} autoPlay playsInline />
 

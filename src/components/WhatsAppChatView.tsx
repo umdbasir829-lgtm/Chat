@@ -293,7 +293,7 @@ export const WhatsAppChatView: React.FC<WhatsAppChatViewProps> = ({
   const emojis = ['👍', '❤️', '😂', '🔥', '👋', '🙏', '👌', '⚡', '🎉', '😊', '😍', '👏'];
 
   return (
-    <div className="fixed inset-0 z-30 flex flex-col w-screen h-full bg-[#0b141a] text-[#e9edef] overflow-hidden select-none font-sans">
+    <div className="fixed inset-0 z-30 flex flex-col w-full h-full bg-[#0b141a] text-[#e9edef] overflow-hidden select-none font-sans">
       {/* Hidden File Inputs */}
       <input type="file" ref={imageInputRef} onChange={handleImageSelect} accept="image/*" className="hidden" />
       <input type="file" ref={cameraInputRef} onChange={handleImageSelect} accept="image/*" capture="environment" className="hidden" />

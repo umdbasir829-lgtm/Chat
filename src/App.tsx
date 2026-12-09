@@ -910,7 +910,7 @@ export default function App() {
   };
 
   return (
-    <div className="fixed inset-0 w-screen h-full flex flex-col bg-[#111b21] text-[#e9edef] overflow-hidden select-none font-sans">
+    <div className="fixed inset-0 w-full h-full flex flex-col bg-[#111b21] text-[#e9edef] overflow-hidden select-none font-sans">
       {/* Floating Notification Banner */}
       <NotificationBanner
         notification={notification}
@@ -957,7 +957,6 @@ export default function App() {
           onOpenMyQR={() => setShowMyQR(true)}
           onOpenScanQR={() => setShowScannerQR(true)}
           onEditProfile={() => setShowProfileSetup(true)}
-          onOpenInstall={() => setShowPWAInstall(true)}
           isSearchingUser={isSearchingUser}
           searchUserError={searchUserError}
         />
@@ -976,6 +975,11 @@ export default function App() {
         initialUsername={myProfile?.username}
         initialAvatar={myProfile?.avatarUrl}
         onSave={handleSaveProfile}
+        onClose={myProfile ? () => setShowProfileSetup(false) : undefined}
+        onOpenInstall={() => {
+          setShowProfileSetup(false);
+          setShowPWAInstall(true);
+        }}
       />
 
       {/* My QR Code Card */}

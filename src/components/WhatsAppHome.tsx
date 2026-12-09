@@ -9,8 +9,7 @@ import {
   User,
   CheckCheck,
   Check,
-  X,
-  Smartphone
+  X
 } from 'lucide-react';
 import { Contact, UserProfile } from '../types';
 import { ConfirmModal } from './ConfirmModal';
@@ -25,12 +24,12 @@ interface WhatsAppHomeProps {
   onOpenMyQR: () => void;
   onOpenScanQR: () => void;
   onEditProfile: () => void;
-  onOpenInstall: () => void;
   isSearchingUser: boolean;
   searchUserError: string | null;
 }
 
 export const WhatsAppHome: React.FC<WhatsAppHomeProps> = ({
+  myProfile,
   contacts,
   onSelectContact,
   onAddContact,
@@ -38,7 +37,6 @@ export const WhatsAppHome: React.FC<WhatsAppHomeProps> = ({
   onOpenMyQR,
   onOpenScanQR,
   onEditProfile,
-  onOpenInstall,
   isSearchingUser,
   searchUserError,
 }) => {
@@ -74,31 +72,43 @@ export const WhatsAppHome: React.FC<WhatsAppHomeProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-10 flex flex-col w-screen h-full bg-[#111b21] text-[#e9edef] overflow-hidden select-none">
-      {/* Top Header - WhatsApp Title & Action Icons */}
+    <div className="fixed inset-0 z-10 flex flex-col w-full h-full bg-[#111b21] text-[#e9edef] overflow-hidden select-none">
+      {/* Top Header - User Profile & Action Icons */}
       <header className="h-16 pt-safe px-4 bg-[#202c33] flex items-center justify-between border-b border-[#2a3942] shrink-0 z-20">
-        <div className="flex items-center gap-3">
-          <h1 className="text-lg font-bold text-white tracking-tight">
-            হোয়াটসঅ্যাপ
-          </h1>
-        </div>
+        <button
+          type="button"
+          onClick={onEditProfile}
+          className="wa-press flex items-center gap-3 min-w-0 text-left rounded-xl py-1 pr-2 hover:bg-[#2a3942]/50"
+          title="প্রোফাইল পরিবর্তন করুন"
+          aria-label="প্রোফাইল পরিবর্তন করুন"
+        >
+          <div className="w-10 h-10 rounded-full overflow-hidden bg-[#111b21] border-2 border-[#00a884] flex items-center justify-center shrink-0">
+            {myProfile.avatarUrl ? (
+              <img
+                src={myProfile.avatarUrl}
+                alt={myProfile.nickname}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <User className="w-5 h-5 text-[#8696a0]" />
+            )}
+          </div>
+          <div className="min-w-0">
+            <div className="text-sm font-bold text-white truncate leading-tight">
+              {myProfile.nickname}
+            </div>
+            <div className="text-xs text-[#00a884] font-mono truncate">
+              @{myProfile.username}
+            </div>
+          </div>
+        </button>
 
-        {/* Action Buttons: Profile, QR Scanner, My QR, Install App, Add Friend */}
-        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={onEditProfile}
-            className="wa-press p-2.5 text-[#aebac1] hover:text-white hover:bg-[#2a3942] rounded-full"
-            title="প্রোফাইল সেটিং"
-            aria-label="প্রোফাইল সেটিং"
-          >
-            <User className="w-5 h-5" />
-          </button>
-
+        {/* Clean Action Buttons: Camera Scanner, My QR */}
+        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
           <button
             type="button"
             onClick={onOpenScanQR}
-            className="wa-press p-2.5 text-[#aebac1] hover:text-white hover:bg-[#2a3942] rounded-full"
+            className="wa-press p-2 text-[#aebac1] hover:text-white hover:bg-[#2a3942] rounded-full"
             title="কিউআর স্ক্যান"
             aria-label="কিউআর স্ক্যান"
           >
@@ -108,31 +118,11 @@ export const WhatsAppHome: React.FC<WhatsAppHomeProps> = ({
           <button
             type="button"
             onClick={onOpenMyQR}
-            className="wa-press p-2.5 text-[#aebac1] hover:text-white hover:bg-[#2a3942] rounded-full"
+            className="wa-press p-2 text-[#aebac1] hover:text-white hover:bg-[#2a3942] rounded-full"
             title="আমার কিউআর কোড"
             aria-label="আমার কিউআর কোড"
           >
             <QrCode className="w-5 h-5" />
-          </button>
-
-          <button
-            type="button"
-            onClick={onOpenInstall}
-            className="wa-press p-2.5 text-[#aebac1] hover:text-white hover:bg-[#2a3942] rounded-full"
-            title="মোবাইলে ইনস্টল করুন"
-            aria-label="মোবাইলে ইনস্টল"
-          >
-            <Smartphone className="w-5 h-5 text-[#3b82f6]" />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setShowAddModal(true)}
-            className="wa-press p-2.5 text-[#aebac1] hover:text-white hover:bg-[#2a3942] rounded-full"
-            title="ফ্রেন্ড যুক্ত করুন"
-            aria-label="ফ্রেন্ড যোগ করুন"
-          >
-            <UserPlus className="w-5 h-5 text-[#00a884]" />
           </button>
         </div>
       </header>
