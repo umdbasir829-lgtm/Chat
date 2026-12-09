@@ -1,0 +1,10 @@
+{
+  "name": "P2P Ephemeral Chat & Call",
+  "description": "Peer-to-peer ephemeral chat, voice & video calling with dynamic code pairing, zero server logs, and instant auto-destruction.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone",
+    "display-capture"
+  ],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
