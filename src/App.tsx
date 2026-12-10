@@ -8,9 +8,12 @@ import { CallModal } from './components/CallModal';
 import { IncomingCallDialog } from './components/IncomingCallDialog';
 import { NotificationBanner } from './components/NotificationBanner';
 import { PWAInstallModal } from './components/PWAInstallModal';
+import { AdminPanelModal } from './components/AdminPanelModal';
 import { WebRTCManager } from './utils/webrtc';
 import { soundManager } from './utils/sound';
 import { UserProfile, Contact, ChatMessage, CallState, CallType } from './types';
+import { db } from './firebase';
+import { doc, setDoc } from 'firebase/firestore';
 
 const DEFAULT_APK_WS_URL = 'wss://ais-pre-ljyjnayl3zjg6vstbgfwy7-910762661731.asia-northeast1.run.app/ws';
 
@@ -155,6 +158,7 @@ export default function App() {
   const [showMyQR, setShowMyQR] = useState(false);
   const [showScannerQR, setShowScannerQR] = useState(false);
   const [showPWAInstall, setShowPWAInstall] = useState(false);
+  const [showAdminPanel, setShowAdminPanel] = useState(false);
 
   // Refs to prevent WebRTCManager teardown when activeContact or callState changes
   const wsRef = useRef<WebSocket | null>(null);
@@ -639,14 +643,29 @@ export default function App() {
     };
   }, [handleAddContact, handleSelectContact]);
 
-  // Save profile & update username/nickname on server
-  const handleSaveProfile = (nickname: string, username: string, avatarUrl?: string) => {
+  // Save profile & update username/nickname on server and Firestore
+  const handleSaveProfile = async (nickname: string, username: string, avatarUrl?: string) => {
     requestNotificationPermission();
     const oldProfile = getSavedProfile();
     const profile: UserProfile = { username, nickname, avatarUrl };
     setMyProfile(profile);
     localStorage.setItem('wa_user_profile', JSON.stringify(profile));
     setShowProfileSetup(false);
+
+    // Save/sync to Firestore users collection
+    try {
+      await setDoc(doc(db, 'users', username), {
+        username,
+        nickname,
+        avatarUrl: avatarUrl || '',
+        isOnline: true,
+        lastSeen: Date.now(),
+        role: username.toLowerCase() === 'admin' ? 'admin' : 'user',
+        createdAt: Date.now(),
+      }, { merge: true });
+    } catch (err) {
+      console.warn('Failed to sync profile to Firestore:', err);
+    }
 
     sendWs({
       type: 'register',
@@ -957,10 +976,18 @@ export default function App() {
           onOpenMyQR={() => setShowMyQR(true)}
           onOpenScanQR={() => setShowScannerQR(true)}
           onEditProfile={() => setShowProfileSetup(true)}
+          onOpenAdminPanel={() => setShowAdminPanel(true)}
           isSearchingUser={isSearchingUser}
           searchUserError={searchUserError}
         />
       ) : null}
+
+      {/* Admin Panel Modal */}
+      <AdminPanelModal
+        isOpen={showAdminPanel}
+        onClose={() => setShowAdminPanel(false)}
+        myProfile={myProfile!}
+      />
 
       {/* PWA Install Modal */}
       <PWAInstallModal

@@ -9,7 +9,8 @@ import {
   User,
   CheckCheck,
   Check,
-  X
+  X,
+  Shield
 } from 'lucide-react';
 import { Contact, UserProfile } from '../types';
 import { ConfirmModal } from './ConfirmModal';
@@ -24,6 +25,7 @@ interface WhatsAppHomeProps {
   onOpenMyQR: () => void;
   onOpenScanQR: () => void;
   onEditProfile: () => void;
+  onOpenAdminPanel?: () => void;
   isSearchingUser: boolean;
   searchUserError: string | null;
 }
@@ -37,6 +39,7 @@ export const WhatsAppHome: React.FC<WhatsAppHomeProps> = ({
   onOpenMyQR,
   onOpenScanQR,
   onEditProfile,
+  onOpenAdminPanel,
   isSearchingUser,
   searchUserError,
 }) => {
@@ -103,8 +106,20 @@ export const WhatsAppHome: React.FC<WhatsAppHomeProps> = ({
           </div>
         </button>
 
-        {/* Clean Action Buttons: Camera Scanner, My QR */}
+        {/* Clean Action Buttons: Admin Panel, Camera Scanner, My QR */}
         <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+          {onOpenAdminPanel && (
+            <button
+              type="button"
+              onClick={onOpenAdminPanel}
+              className="wa-press p-2 text-[#00a884] hover:text-white hover:bg-[#2a3942] rounded-full"
+              title="অ্যাডমিন প্যানেল"
+              aria-label="অ্যাডমিন প্যানেল"
+            >
+              <Shield className="w-5 h-5" />
+            </button>
+          )}
+
           <button
             type="button"
             onClick={onOpenScanQR}

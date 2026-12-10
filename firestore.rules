@@ -1,0 +1,31 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper to check authentication
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Helper for test connection
+    match /test/connection {
+      allow read, write: if true;
+    }
+
+    // Users collection: users/{username}
+    match /users/{username} {
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated();
+    }
+
+    // Messages collection: messages/{messageId}
+    match /messages/{messageId} {
+      allow read: if isAuthenticated();
+      allow create, update, delete: if isAuthenticated();
+    }
+
+    // Calls collection: calls/{callId}
+    match /calls/{callId} {
+      allow read, write, create, delete: if isAuthenticated();
+    }
+  }
+}

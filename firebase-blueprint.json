@@ -1,0 +1,52 @@
+{
+  "entities": {
+    "User": {
+      "properties": {
+        "username": { "type": "string", "maxLength": 30 },
+        "nickname": { "type": "string", "maxLength": 50 },
+        "avatarUrl": { "type": "string", "maxLength": 2000 },
+        "isOnline": { "type": "boolean" },
+        "lastSeen": { "type": "number" },
+        "role": { "type": "string", "maxLength": 20 },
+        "createdAt": { "type": "number" }
+      }
+    },
+    "Message": {
+      "properties": {
+        "id": { "type": "string", "maxLength": 50 },
+        "senderUsername": { "type": "string", "maxLength": 30 },
+        "targetUsername": { "type": "string", "maxLength": 30 },
+        "content": { "type": "string", "maxLength": 5000 },
+        "type": { "type": "string", "maxLength": 20 },
+        "timestamp": { "type": "number" },
+        "status": { "type": "string", "maxLength": 20 }
+      }
+    },
+    "CallSignal": {
+      "properties": {
+        "id": { "type": "string", "maxLength": 50 },
+        "callerUsername": { "type": "string", "maxLength": 30 },
+        "targetUsername": { "type": "string", "maxLength": 30 },
+        "type": { "type": "string", "maxLength": 20 },
+        "status": { "type": "string", "maxLength": 30 },
+        "timestamp": { "type": "number" }
+      }
+    }
+  },
+  "firestore": {
+    "paths": {
+      "users/{username}": {
+        "schema": "User",
+        "description": "User profile document keyed by username"
+      },
+      "messages/{messageId}": {
+        "schema": "Message",
+        "description": "Chat messages between users"
+      },
+      "calls/{callId}": {
+        "schema": "CallSignal",
+        "description": "WebRTC signaling state for calls"
+      }
+    }
+  }
+}
