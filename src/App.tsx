@@ -13,7 +13,7 @@ import { WebRTCManager } from './utils/webrtc';
 import { soundManager } from './utils/sound';
 import { UserProfile, Contact, ChatMessage, CallState, CallType } from './types';
 import { db } from './firebase';
-import { doc, setDoc } from 'firebase/firestore';
+import { doc, setDoc, getDoc } from 'firebase/firestore';
 
 const DEFAULT_APK_WS_URL = 'wss://ais-pre-ljyjnayl3zjg6vstbgfwy7-910762661731.asia-northeast1.run.app/ws';
 
@@ -280,8 +280,8 @@ export default function App() {
     };
   }, [sendWs]);
 
-  // Add Contact via server lookup
-  const handleAddContact = useCallback((rawUsername: string) => {
+  // Add Contact via Firestore lookup with WS fallback
+  const handleAddContact = useCallback(async (rawUsername: string) => {
     const clean = rawUsername.trim().toLowerCase().replace(/[@\s]/g, '');
     if (!clean) return;
 
@@ -294,11 +294,77 @@ export default function App() {
     setIsSearchingUser(true);
     setSearchUserError(null);
 
+    try {
+      const userDocRef = doc(db, 'users', clean);
+      const userSnap = await getDoc(userDocRef);
+      if (userSnap.exists()) {
+        const foundUser = userSnap.data();
+        const newOrUpdatedContact: Contact = {
+          username: foundUser.username || clean,
+          nickname: foundUser.nickname || clean,
+          avatarUrl: foundUser.avatarUrl,
+          isOnline: Boolean(foundUser.isOnline ?? true),
+          lastMessage: '',
+          lastMessageTimestamp: Date.now(),
+        };
+
+        setContacts((prev) => {
+          const existingIndex = prev.findIndex((c) => c.username === clean);
+          const updated = [...prev];
+          if (existingIndex >= 0) {
+            updated[existingIndex] = {
+              ...updated[existingIndex],
+              nickname: foundUser.nickname || clean,
+              avatarUrl: foundUser.avatarUrl,
+              isOnline: Boolean(foundUser.isOnline ?? true),
+            };
+          } else {
+            updated.unshift(newOrUpdatedContact);
+          }
+          localStorage.setItem('wa_contacts', JSON.stringify(updated));
+          return updated;
+        });
+
+        setIsSearchingUser(false);
+        handleSelectContact(newOrUpdatedContact);
+        return;
+      }
+    } catch (err) {
+      console.warn('Firestore user lookup fallback to WS:', err);
+    }
+
     sendWs({
       type: 'find_and_add_user',
       targetUsername: clean,
     });
-  }, [sendWs]);
+
+    // Timeout fallback so it never stays stuck on "খোঁজা হচ্ছে..."
+    setTimeout(() => {
+      setIsSearchingUser((searching) => {
+        if (searching) {
+          const fallbackContact: Contact = {
+            username: clean,
+            nickname: clean,
+            isOnline: true,
+            lastMessage: '',
+            lastMessageTimestamp: Date.now(),
+          };
+          setContacts((prev) => {
+            const exists = prev.some((c) => c.username === clean);
+            if (!exists) {
+              const updated = [fallbackContact, ...prev];
+              localStorage.setItem('wa_contacts', JSON.stringify(updated));
+              return updated;
+            }
+            return prev;
+          });
+          handleSelectContact(fallbackContact);
+          return false;
+        }
+        return searching;
+      });
+    }, 2500);
+  }, [sendWs, handleSelectContact]);
 
   // Connect WebSocket
   useEffect(() => {
